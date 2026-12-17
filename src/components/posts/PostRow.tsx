@@ -9,9 +9,9 @@ import { displayTitle } from '../../lib/titles'
 /** What a post links to, resolved by the parent. undefined = don't show the column. */
 export type LinkTarget = { kind: 'letter' | 'video'; to: string; label: string } | null
 
-type Props = { post: Post; linked?: LinkTarget; isNew?: boolean }
+type Props = { post: Post; linked?: LinkTarget; isNew?: boolean; showDate?: boolean }
 
-export function PostRow({ post, linked, isNew = false }: Props) {
+export function PostRow({ post, linked, isNew = false, showDate = true }: Props) {
   const navigate = useNavigate()
   const sub = post.hook && post.hook !== post.title ? post.hook : null
   const Icon = linked?.kind === 'video' ? Clapperboard : Mail
@@ -46,9 +46,11 @@ export function PostRow({ post, linked, isNew = false }: Props) {
           )}
         </div>
       )}
-      <span className="shrink-0 text-[12px] text-muted sm:w-20 sm:text-right">
-        {post.post_date ? formatShort(post.post_date) : 'No date'}
-      </span>
+      {showDate && (
+        <span className="shrink-0 text-[12px] text-muted sm:w-20 sm:text-right">
+          {post.post_date ? formatShort(post.post_date) : 'No date'}
+        </span>
+      )}
       <PostStatusSelect id={post.id} value={post.status} />
     </div>
   )

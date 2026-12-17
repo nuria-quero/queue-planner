@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { Post } from '../../types/content'
+import { ChevronLeft, ChevronRight, Mail } from 'lucide-react'
+import type { Letter, Post } from '../../types/content'
+import { LETTER_STAGE_META } from '../ui/tones'
 import { monthGrid, parseDate, todayIso, toIso } from '../../lib/dates'
 import { Button } from '../ui/Button'
 import { PlatformChip } from '../ui/Chip'
@@ -10,8 +11,11 @@ import { displayTitle } from '../../lib/titles'
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-/** Month grid with posts on their post date. Posts without a date are not shown here. */
-export function PostsCalendar({ posts }: { posts: Post[] }) {
+/**
+ * Month grid with letters on their publish date (dark cards, first in the day) and posts on their
+ * post date. Anything without a date is not shown here.
+ */
+export function PostsCalendar({ posts, letters }: { posts: Post[]; letters: Letter[] }) {
   const today = todayIso()
   const [cursor, setCursor] = useState(() => {
     const t = parseDate(today)
@@ -24,6 +28,11 @@ export function PostsCalendar({ posts }: { posts: Post[] }) {
     for (const p of posts) if (p.post_date) map.set(p.post_date, [...(map.get(p.post_date) ?? []), p])
     return map
   }, [posts])
+  const lettersByDay = useMemo(() => {
+    const map = new Map<string, Letter[]>()
+    for (const l of letters) if (l.publish_date) map.set(l.publish_date, [...(map.get(l.publish_date) ?? []), l])
+    return map
+  }, [letters])
 
   const monthName = new Date(cursor.year, cursor.month, 1).toLocaleDateString('en-GB', { month: 'long' })
   const shift = (n: number) =>
@@ -71,6 +80,7 @@ export function PostsCalendar({ posts }: { posts: Post[] }) {
               const inMonth = day.getMonth() === cursor.month
               const isToday = iso === today
               const items = byDay.get(iso) ?? []
+              const dayLetters = lettersByDay.get(iso) ?? []
               return (
                 <div
                   key={iso}
@@ -81,6 +91,18 @@ export function PostsCalendar({ posts }: { posts: Post[] }) {
                   <span className={`px-0.5 text-[11px] tabular-nums ${inMonth ? 'text-ink/70' : 'text-muted/50'} ${isToday ? 'font-semibold text-ink' : ''}`}>
                     {day.getDate()}
                   </span>
+                  {dayLetters.map((l) => (
+                    <Link
+                      key={l.id}
+                      to={`/letters/${l.id}`}
+                      className="block rounded-md bg-ink p-1.5 text-white shadow-sm transition hover:bg-ink/85"
+                    >
+                      <span className="line-clamp-2 text-[11px] leading-snug font-semibold">{displayTitle(l.title)}</span>
+                      <span className="mt-1 flex items-center gap-1.5 text-[10px] text-white/70">
+                        <Mail className="size-3" /> Letter · {LETTER_STAGE_META[l.stage].label}
+                      </span>
+                    </Link>
+                  ))}
                   {items.map((p) => (
                     <div key={p.id} className="rounded-md bg-stone-50 p-1.5 ring-1 ring-line transition hover:bg-white hover:shadow-sm">
                       <Link to={`/posts/${p.id}`} className="line-clamp-2 block text-[11px] leading-snug font-medium hover:underline">

@@ -10,6 +10,7 @@ import { Segmented } from '../components/ui/Segmented'
 import { PLATFORM_META, POST_STATUS_META } from '../components/ui/tones'
 import { usePostLinks } from '../data/links'
 import { addPost, usePosts } from '../data/posts'
+import { useLetters } from '../data/letters'
 import { todayIso } from '../lib/dates'
 import { PLATFORMS, POST_STATUSES, type Platform, type Post, type PostStatus } from '../types/content'
 
@@ -58,6 +59,7 @@ export default function Posts() {
     )
 
   const { data: posts } = usePosts()
+  const { data: letters } = useLetters()
   const linkFor = usePostLinks()
   const [newPlatform, setNewPlatform] = useState<Platform>('note')
   const [justAdded, setJustAdded] = useState<string | null>(null)
@@ -153,7 +155,7 @@ export default function Posts() {
               </button>
             </p>
           )}
-          <PostsCalendar posts={filtered} />
+          <PostsCalendar posts={filtered} letters={letters} />
         </>
       )}
     </>

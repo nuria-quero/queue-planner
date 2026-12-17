@@ -11,7 +11,8 @@ import { useLetters } from '../data/letters'
 import { usePosts } from '../data/posts'
 import { useVideos } from '../data/videos'
 import { formatLong, todayIso } from '../lib/dates'
-import { nextMoves, shelfCounts, thisWeeksLetter } from '../lib/home'
+import { nextMoves, nextSevenDays, shelfCounts, thisWeeksLetter } from '../lib/home'
+import { NextSevenDays } from '../components/home/NextSevenDays'
 
 function greeting() {
   const h = new Date().getHours()
@@ -34,6 +35,7 @@ export default function Home() {
         : [],
     [posts, letter],
   )
+  const week = useMemo(() => nextSevenDays(letters, posts, today), [letters, posts, today])
   const shelf = useMemo(() => shelfCounts(letters, posts, videos, today), [letters, posts, videos, today])
   const moves = useMemo(() => nextMoves(letters, posts, videos, today), [letters, posts, videos, today])
 
@@ -101,7 +103,10 @@ export default function Home() {
         )}
       </section>
 
-      {/* 2. On the shelf */}
+      {/* 2. Next 7 days */}
+      <NextSevenDays earlier={week.earlier} days={week.days} today={today} />
+
+      {/* 3. On the shelf */}
       <section className="mb-10">
         <SectionLabel>On the shelf</SectionLabel>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -112,7 +117,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Next best move */}
+      {/* 4. Next best move */}
       <section>
         <SectionLabel>Next best move</SectionLabel>
         <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">

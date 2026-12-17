@@ -77,3 +77,36 @@ export function nextMoves(letters: Letter[], posts: Post[], videos: Video[], tod
   }
   return moves
 }
+
+// ---- Next 7 days ----------------------------------------------------------------
+
+export type DayItem = { kind: 'letter'; letter: Letter } | { kind: 'post'; post: Post }
+export type DayGroup = { date: string; items: DayItem[] }
+
+const itemDate = (i: DayItem) => (i.kind === 'letter' ? i.letter.publish_date : i.post.post_date) ?? ''
+// Letters first on a day (they're what the posts hang off), then posts in the order they were made.
+const byDateLetterFirst = (a: DayItem, b: DayItem) =>
+  itemDate(a).localeCompare(itemDate(b)) || (a.kind === b.kind ? 0 : a.kind === 'letter' ? -1 : 1)
+
+/**
+ * Everything going live from today to 6 days ahead (7 days in all), grouped by day, empty days left out:
+ * letters on their publish date, posts on their post date.
+ * `earlier`: anything dated before today that isn't out yet (posts not posted, letters not published).
+ */
+export function nextSevenDays(letters: Letter[], posts: Post[], today: string): { earlier: DayItem[]; days: DayGroup[] } {
+  const last = addDays(today, 6)
+  const items: DayItem[] = [
+    ...letters.filter((l) => l.publish_date).map((letter) => ({ kind: 'letter' as const, letter })),
+    ...posts.filter((p) => p.post_date).map((post) => ({ kind: 'post' as const, post })),
+  ]
+  const earlier = items
+    .filter((i) => itemDate(i) < today && (i.kind === 'letter' ? i.letter.stage !== 'published' : i.post.status !== 'posted'))
+    .sort(byDateLetterFirst)
+  const days: DayGroup[] = []
+  for (const i of items.filter((i) => itemDate(i) >= today && itemDate(i) <= last).sort(byDateLetterFirst)) {
+    const date = itemDate(i)
+    if (days.at(-1)?.date !== date) days.push({ date, items: [] })
+    days.at(-1)!.items.push(i)
+  }
+  return { earlier, days }
+}
