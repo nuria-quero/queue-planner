@@ -13,12 +13,14 @@ export function TextSelect<T extends string>({
   options,
   onChange,
   nullable = true,
+  align = 'right',
 }: {
   label: string
   value: T | null
   options: readonly { value: T; label: string }[]
   onChange: (v: T | null) => void
   nullable?: boolean
+  align?: 'left' | 'right'
 }) {
   return (
     <span className="relative inline-flex">
@@ -26,7 +28,7 @@ export function TextSelect<T extends string>({
         aria-label={label}
         value={value ?? ''}
         onChange={(e) => onChange((e.target.value || null) as T | null)}
-        className={`${quiet} cursor-pointer appearance-none pr-5 text-right ${value ? '' : 'text-muted/60'}`}
+        className={`${quiet} cursor-pointer appearance-none pr-5 ${align === 'right' ? 'text-right' : ''} ${value ? '' : 'text-muted/60'}`}
       >
         {nullable && <option value="">–</option>}
         {options.map((o) => (

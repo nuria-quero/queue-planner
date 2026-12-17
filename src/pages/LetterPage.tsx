@@ -6,6 +6,7 @@ import { DeleteButton } from '../components/edit/ConfirmDelete'
 import { AutoTextarea, DateField, LinkField, NumberField, TextSelect, TitleField } from '../components/edit/Fields'
 import { VideoStatusSelect } from '../components/edit/StatusSelects'
 import { PostRow } from '../components/posts/PostRow'
+import { StrategyCard } from '../components/letters/StrategyCard'
 import { Card, EmptyState, SectionLabel } from '../components/ui/Card'
 import { PropertyRow } from '../components/ui/Field'
 import { deleteLetter, editLetter, setLetterFields, useLetter } from '../data/letters'
@@ -122,7 +123,8 @@ export default function LetterPage() {
         </aside>
 
         {/* One text section. Stored in script_notes (the old sections were merged into it). */}
-        <div className="min-w-0 lg:order-1">
+        <div className="flex min-w-0 flex-col gap-3 lg:order-1">
+          <StrategyCard key={letter.id} letter={letter} />
           <Card className="p-5">
             <h2 className="mb-1 text-[13px] font-semibold">Notes</h2>
             <AutoTextarea

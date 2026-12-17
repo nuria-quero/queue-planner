@@ -32,3 +32,6 @@ dist-ssr
 # Notion import: snapshot of your Notion content and generated files
 scripts/notion-import/.cache/
 scripts/notion-import/out/
+
+# Strategy matching: generated SQL
+scripts/strategy/out/

@@ -4,7 +4,18 @@ import type { Letter, Post, Video } from '../types/content'
 
 const ts = '2026-12-01T09:00:00Z'
 
-export const MOCK_LETTERS: Letter[] = [
+type StrategyFields =
+  | 'premise_angle' | 'why_readers_care' | 'builds' | 'suggested_format' | 'strategy_territory' | 'strategy_ref'
+  | 'strategy_rank' | 'strategy_score' | 'strategy_why_here' | 'strategy_status' | 'strategy_note' | 'conversion_hook' | 'notes_plan'
+
+// Sample letters carry no strategy info.
+const NO_STRATEGY: Pick<Letter, StrategyFields> = {
+  premise_angle: null, why_readers_care: null, builds: null, suggested_format: null, strategy_territory: null,
+  strategy_ref: null, strategy_rank: null, strategy_score: null, strategy_why_here: null, strategy_status: null,
+  strategy_note: null, conversion_hook: null, notes_plan: null,
+}
+
+export const MOCK_LETTERS: Letter[] = ([
   {
     id: 'l-31',
     title: '“I like it” is not an answer',
@@ -212,7 +223,7 @@ Worth doing another video essay in January.`,
     created_at: ts,
     updated_at: ts,
   },
-]
+] satisfies Omit<Letter, StrategyFields>[]).map((l) => ({ ...l, ...NO_STRATEGY }))
 
 function post(
   p: Omit<Post, 'created_at' | 'updated_at' | 'video_id' | 'letter_id' | 'link' | 'draft'> & {

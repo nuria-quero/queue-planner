@@ -65,6 +65,20 @@ export type Letter = {
   script_notes: string | null
   small_sections: string | null
   what_happened: string | null
+  // From the editorial strategy (scripts/strategy). All optional.
+  premise_angle: string | null
+  why_readers_care: string | null
+  builds: string | null
+  suggested_format: string | null
+  strategy_territory: string | null
+  strategy_ref: number | null
+  strategy_rank: number | null
+  strategy_score: number | null
+  strategy_why_here: string | null
+  strategy_status: 'cut' | 'hold' | null
+  strategy_note: string | null
+  conversion_hook: string | null
+  notes_plan: string | null
   created_at: string
   updated_at: string
 }
