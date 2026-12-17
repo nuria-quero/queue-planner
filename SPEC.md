@@ -32,7 +32,7 @@ All tables have `id uuid pk default gen_random_uuid()`, `owner uuid default auth
 - first_win text
 - publish_date date
 - substack_url text
-- talking_points text, script_notes text, small_sections text, what_happened text (markdown)
+- script_notes text (markdown): the letter's Notes. talking_points, small_sections and what_happened still exist but are no longer used; migration 20261218090000 merged them into script_notes under their old headings.
 
 **videos**
 - topic text, status text: idea | shot | edited | ready | posted (default idea)
@@ -52,7 +52,7 @@ Dropped from Notion: Territory. Kept: Main job, Pillar, First win, Idea #, Hook,
    - "This week": the letter due Friday (stage, first win) and its notes still to plan.
    - "On the shelf": counts of videos ready, posts ready, nothing posted lately (a gentle count, never "overdue").
    - One "Next best move" card (simple rules: no letter drafted this week → write it; else a ready post to publish; else a video to shoot).
-2. **Letters**: table and board (by stage). Letter page: properties on the right, markdown sections (talking points, script and notes, small sections, what happened), linked posts at the bottom.
+2. **Letters**: table and board (by stage). Letter page: properties on the right, one markdown section called Notes, then posts from this letter and videos on this topic at the bottom.
 3. **Ideas**: letters in stage idea / next_up, shown as cards with pillar and first win. Quick-add for a raw idea. Promote to next_up in one click.
 4. **Videos**: the bank as a shelf grouped by status. Video page: topic, talking points, linked letter (optional), shorts planned from it (creates posts).
 5. **Posts**: list and calendar, filter by platform and status. Quick status change inline.
@@ -60,7 +60,7 @@ Dropped from Notion: Territory. Kept: Main job, Pillar, First win, Idea #, Hook,
 ## Editing (build in step 8, once Supabase is connected)
 Every page is editable. No save buttons anywhere.
 - **Properties inline:** on letter, video and post pages, every property (stage/status, pillar, format, main job, dates, links, first win, idea #, hook, angle, linked letter, etc.) is changed in place, right where it's shown.
-- **Markdown sections:** talking points, script and notes, small sections, what happened (letters) and talking points, notes (videos) are editable text areas that autosave as she types.
+- **Markdown sections:** Notes (letters) and talking points, notes (videos) are editable text areas that autosave as she types.
 - **Saved indicator:** a small, quiet "Saving…" / "Saved" indicator replaces the save button.
 - **From cards and boards:** stage/status can also be changed straight from cards and boards, not only on the page.
 - **Delete:** letters, videos and posts can be deleted, always behind a confirmation.
@@ -71,7 +71,7 @@ Otto-inspired: warm light-grey background with a faint dot grid, white rounded c
 ## Notion import (one-off script)
 - Source: Notion Letters and Posts databases under "QUE Newsletter HQ". Needs a Notion integration token shared with that page (ask Nuria), run locally.
 - Map Letters properties 1:1 (drop Territory). Old stages Talking points / Recorded / Edited map to drafted; Published stays published.
-- Page bodies convert to markdown into talking_points / script_notes / small_sections / what_happened by their headings.
+- Page bodies convert to markdown into talking_points / script_notes / small_sections / what_happened by their headings. (Since merged into Notes by migration 20261218090000; run it after the import.)
 - Posts import with platform, status, date, hook, angle, link, and keep the letter relation.
 - Idempotent (store the Notion page id in a `notion_id` column), dry-run mode first.
 - After the import she stops using Notion.

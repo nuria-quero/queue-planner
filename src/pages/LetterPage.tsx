@@ -15,13 +15,6 @@ import { formatLong } from '../lib/dates'
 import { displayTitle } from '../lib/titles'
 import { FORMAT_LABELS, FORMATS, MAIN_JOB_LABELS, MAIN_JOBS, type Letter } from '../types/content'
 
-const SECTIONS: { key: 'talking_points' | 'script_notes' | 'small_sections' | 'what_happened'; label: string }[] = [
-  { key: 'talking_points', label: 'Talking points' },
-  { key: 'script_notes', label: 'Script and notes' },
-  { key: 'small_sections', label: 'Small sections' },
-  { key: 'what_happened', label: 'What happened' },
-]
-
 const nullIfBlank = (v: string) => (v === '' ? null : v)
 
 function BackLink() {
@@ -79,7 +72,7 @@ export default function LetterPage() {
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        {/* Properties: right on desktop, above the sections on a phone */}
+        {/* Properties: right on desktop, above the notes on a phone */}
         <aside className="lg:order-2">
           <Card className="p-4 lg:sticky lg:top-5">
             <SectionLabel>Properties</SectionLabel>
@@ -128,23 +121,22 @@ export default function LetterPage() {
           </Card>
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-3 lg:order-1">
-          {SECTIONS.map(({ key, label }) => (
-            <Card key={key} className="p-5">
-              <h2 className="mb-1 text-[13px] font-semibold">{label}</h2>
-              <AutoTextarea
-                label={label}
-                value={letter[key]}
-                onType={(v) => type({ [key]: nullIfBlank(v) })}
-                placeholder="Nothing yet. Start typing…"
-                className="-mx-1.5 min-h-16 w-[calc(100%+0.75rem)]"
-              />
-            </Card>
-          ))}
+        {/* One text section. Stored in script_notes (the old sections were merged into it). */}
+        <div className="min-w-0 lg:order-1">
+          <Card className="p-5">
+            <h2 className="mb-1 text-[13px] font-semibold">Notes</h2>
+            <AutoTextarea
+              label="Notes"
+              value={letter.script_notes}
+              onType={(v) => type({ script_notes: nullIfBlank(v) })}
+              placeholder="Nothing yet. Start typing…"
+              className="-mx-1.5 min-h-64 w-[calc(100%+0.75rem)]"
+            />
+          </Card>
         </div>
       </div>
 
-      {/* Same two-column rhythm as above: posts under the sections, videos under the properties */}
+      {/* Same two-column rhythm as above: posts under the notes, videos under the properties */}
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="min-w-0">
           <SectionLabel count={posts.length}>Posts from this letter</SectionLabel>
