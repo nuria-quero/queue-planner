@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Warm light greys */
+  --color-canvas: #efedea;
+  --color-dot: #d6d2cc;
+  --color-line: #e7e4df;
+  --color-ink: #1c1b1a;
+  --color-muted: #7a766f;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+}
