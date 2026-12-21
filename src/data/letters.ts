@@ -32,6 +32,7 @@ function blankLetter(title: string): Letter {
     main_job: null,
     first_win: null,
     publish_date: null,
+    publish_time: null,
     substack_url: null,
     talking_points: null,
     script_notes: null,

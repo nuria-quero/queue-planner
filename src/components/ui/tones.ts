@@ -6,7 +6,7 @@ import type { LetterStage, Pillar, Platform, PostStatus, TalkKind, TalkStatus, V
  * Two rules keep it readable:
  * 1. Progress (stage / status) always uses the same ladder, so the same colour
  *    means the same thing everywhere:
- *      grey = not started · amber = moving · blue = drafted/edited · violet = ready · green = out
+ *      grey = not started · amber = moving · blue = drafted/edited · violet = ready · teal = scheduled · green = out
  *    Progress chips are filled and carry a small dot.
  * 2. Categories (pillar, platform) reuse the same tones, outlined with no fill
  *    and no dot. Filled colour only ever means progress.
@@ -36,6 +36,7 @@ export const LETTER_STAGE_META: Record<LetterStage, Meta> = {
   idea: { label: 'Idea', tone: 'grey' },
   next_up: { label: 'Next up', tone: 'amber' },
   drafted: { label: 'Drafted', tone: 'blue' },
+  scheduled: { label: 'Scheduled', tone: 'teal' },
   published: { label: 'Published', tone: 'green' },
 }
 
@@ -44,6 +45,7 @@ export const VIDEO_STATUS_META: Record<VideoStatus, Meta> = {
   shot: { label: 'Shot', tone: 'amber' },
   edited: { label: 'Edited', tone: 'blue' },
   ready: { label: 'Ready', tone: 'violet' },
+  scheduled: { label: 'Scheduled', tone: 'teal' },
   posted: { label: 'Posted', tone: 'green' },
 }
 
@@ -51,6 +53,7 @@ export const POST_STATUS_META: Record<PostStatus, Meta> = {
   planned: { label: 'Planned', tone: 'grey' },
   drafted: { label: 'Drafted', tone: 'blue' },
   ready: { label: 'Ready', tone: 'violet' },
+  scheduled: { label: 'Scheduled', tone: 'teal' },
   posted: { label: 'Posted', tone: 'green' },
 }
 

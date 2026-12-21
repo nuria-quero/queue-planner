@@ -61,7 +61,7 @@ export function weekAsText(letters: Letter[], posts: Post[], videos: Video[], ta
   if (weekLetters.length === 0) out.push('- none dated this week')
   for (const l of weekLetters) {
     out.push(
-      `- ${formatShort(l.publish_date)} · ${LETTER_STAGE_META[l.stage].label} · "${displayTitle(l.title)}"${l.idea_no ? ` · #${l.idea_no}` : ''}${
+      `- ${formatShort(l.publish_date)}${l.publish_time ? ` ${l.publish_time}` : ''} · ${LETTER_STAGE_META[l.stage].label} · "${displayTitle(l.title)}"${l.idea_no ? ` · #${l.idea_no}` : ''}${
         l.first_win ? ` · first win: ${l.first_win}` : ''
       }`,
     )
@@ -73,7 +73,7 @@ export function weekAsText(letters: Letter[], posts: Post[], videos: Video[], ta
   const late = posts.filter((p) => p.post_date && p.post_date < start && p.post_date < today && p.status !== 'posted').sort(byDate)
   if (late.length) out.push('', `EARLIER, NOT POSTED (${late.length})`, ...late.map(line))
 
-  const loose = posts.filter((p) => !p.post_date && (p.status === 'drafted' || p.status === 'ready'))
+  const loose = posts.filter((p) => !p.post_date && (p.status === 'drafted' || p.status === 'ready' || p.status === 'scheduled'))
   if (loose.length) out.push('', `DRAFTED OR READY, NO DATE (${loose.length})`, ...loose.map(line))
 
   const nextUp = letters
@@ -88,7 +88,10 @@ export function weekAsText(letters: Letter[], posts: Post[], videos: Video[], ta
   const bank = videos.filter((v) => v.status !== 'posted' && v.status !== 'idea')
   if (bank.length) {
     out.push('', 'VIDEOS IN PROGRESS')
-    for (const v of bank) out.push(`- ${VIDEO_STATUS_META[v.status].label} · "${displayTitle(v.topic)}"`)
+    for (const v of bank)
+      out.push(
+        `- ${VIDEO_STATUS_META[v.status].label} · "${displayTitle(v.topic)}"${v.publish_date ? ` · ${formatShort(v.publish_date)}${v.publish_time ? ` ${v.publish_time}` : ''}` : ''}`,
+      )
   }
 
   // Talks still in play, soonest date that matters first, undated last.

@@ -17,3 +17,4 @@ Run any newer file in `migrations/` in the SQL Editor, in filename order, before
 - `20261218090000_merge_letter_notes.sql`, `20261218100000_letter_strategy.sql`
 - `20261221100000_posts_plan.sql` (V2: time, type, audience, why, how and asset link on posts, plus the `ig_post` platform). Adds columns only.
 - `20261221120000_talks_and_channel_rules.sql` (V2: the `talks` table, `posts.talk_id`, and the `channel_rules` table seeded with the current rhythm, times and best days). Adds only; safe to run twice.
+- `20261222100000_scheduled.sql` (the "Scheduled" status on posts, letters and videos, `letters.publish_time`, `videos.publish_date` and `videos.publish_time`). Widens three status checks and adds columns; safe to run twice.

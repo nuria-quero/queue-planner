@@ -3,12 +3,14 @@ import { ArrowLeft } from 'lucide-react'
 import { ChipSelect } from '../components/edit/ChipSelect'
 import { LETTER_STAGE_OPTIONS, PILLAR_OPTIONS } from '../components/edit/chipOptions'
 import { DeleteButton } from '../components/edit/ConfirmDelete'
-import { AutoTextarea, DateField, LinkField, NumberField, TextSelect, TitleField } from '../components/edit/Fields'
+import { AutoTextarea, DateField, LinkField, NumberField, TextSelect, TimeField, TitleField } from '../components/edit/Fields'
+import { ScheduleNote } from '../components/edit/ScheduleNote'
 import { VideoStatusSelect } from '../components/edit/StatusSelects'
 import { PostRow } from '../components/posts/PostRow'
 import { StrategyCard } from '../components/letters/StrategyCard'
 import { Card, EmptyState, SectionLabel } from '../components/ui/Card'
 import { PropertyRow } from '../components/ui/Field'
+import { LETTER_SLOT } from '../data/channels'
 import { deleteLetter, editLetter, setLetterFields, useLetter } from '../data/letters'
 import { usePostsForLetter } from '../data/posts'
 import { useVideosForLetter } from '../data/videos'
@@ -49,6 +51,10 @@ export default function LetterPage() {
 
   const set = (patch: Partial<Letter>) => setLetterFields(letter.id, patch)
   const type = (patch: Partial<Letter>) => editLetter(letter.id, patch)
+  // Scheduling a dated letter with no time fills in the usual letter slot.
+  const scheduled = letter.stage === 'scheduled'
+  const setStage = (stage: Letter['stage']) =>
+    set(stage === 'scheduled' && letter.publish_date && !letter.publish_time ? { stage, publish_time: LETTER_SLOT.time } : { stage })
 
   const linked = [posts.length && plural(posts.length, 'post', 'posts'), videos.length && plural(videos.length, 'video', 'videos')].filter(Boolean)
   const consequence = linked.length
@@ -61,13 +67,14 @@ export default function LetterPage() {
 
       <header className="mb-6">
         <div className="mb-2 flex items-center gap-2">
-          <ChipSelect label="Stage" value={letter.stage} options={LETTER_STAGE_OPTIONS} onChange={(v) => v && set({ stage: v })} />
+          <ChipSelect label="Stage" value={letter.stage} options={LETTER_STAGE_OPTIONS} onChange={(v) => v && setStage(v)} />
           {letter.idea_no && <span className="text-[12px] text-muted tabular-nums">Idea #{letter.idea_no}</span>}
         </div>
         <TitleField label="Title" value={letter.title} onType={(v) => type({ title: v })} autoFocus={focusTitle} />
         {letter.publish_date && (
           <p className="mt-1 text-[13px] text-muted">
-            {letter.stage === 'published' ? 'Published' : 'Publishing'} {formatLong(letter.publish_date)}
+            {letter.stage === 'published' ? 'Published' : scheduled ? 'Scheduled for' : 'Publishing'} {formatLong(letter.publish_date)}
+            {letter.publish_time && ` at ${letter.publish_time}`}
           </p>
         )}
       </header>
@@ -79,7 +86,7 @@ export default function LetterPage() {
             <SectionLabel>Properties</SectionLabel>
             <div className="divide-y divide-line">
               <PropertyRow label="Stage">
-                <ChipSelect label="Stage" value={letter.stage} options={LETTER_STAGE_OPTIONS} onChange={(v) => v && set({ stage: v })} />
+                <ChipSelect label="Stage" value={letter.stage} options={LETTER_STAGE_OPTIONS} onChange={(v) => v && setStage(v)} />
               </PropertyRow>
               <PropertyRow label="Pillar">
                 <ChipSelect label="Pillar" variant="outline" nullable value={letter.pillar} options={PILLAR_OPTIONS} onChange={(v) => set({ pillar: v })} />
@@ -91,8 +98,19 @@ export default function LetterPage() {
                 <TextSelect label="Main job" value={letter.main_job} options={MAIN_JOBS.map((m) => ({ value: m, label: MAIN_JOB_LABELS[m] }))} onChange={(v) => set({ main_job: v })} />
               </PropertyRow>
               <PropertyRow label="Publish date">
-                <DateField label="Publish date" value={letter.publish_date} onChange={(v) => set({ publish_date: v })} />
+                <DateField
+                  label="Publish date"
+                  value={letter.publish_date}
+                  onChange={(v) => set(v && scheduled && !letter.publish_time ? { publish_date: v, publish_time: LETTER_SLOT.time } : { publish_date: v })}
+                />
               </PropertyRow>
+              <div className="py-2 text-[13px]">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted">Time</span>
+                  <TimeField label="Publish time" value={letter.publish_time} onChange={(v) => set({ publish_time: v })} />
+                </div>
+                {scheduled && <ScheduleNote date={letter.publish_date} time={letter.publish_time} out="Published" />}
+              </div>
               <PropertyRow label="Idea #">
                 <NumberField label="Idea number" value={letter.idea_no} onType={(v) => type({ idea_no: v })} />
               </PropertyRow>

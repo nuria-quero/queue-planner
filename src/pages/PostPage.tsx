@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { ChipSelect } from '../components/edit/ChipSelect'
 import { PLATFORM_OPTIONS, POST_STATUS_OPTIONS } from '../components/edit/chipOptions'
 import { DeleteButton } from '../components/edit/ConfirmDelete'
+import { ScheduleNote } from '../components/edit/ScheduleNote'
 import { AutoTextarea, DateField, LinkField, TextSelect, TimeField, TitleField } from '../components/edit/Fields'
 import { SourcePicker, TalkPicker } from '../components/edit/SourcePickers'
 import { Card, EmptyState, SectionLabel } from '../components/ui/Card'
@@ -44,6 +45,10 @@ export default function PostPage() {
   const linked = linkFor(post)
   const set = (patch: Partial<Post>) => setPostFields(post.id, patch)
   const type = (patch: Partial<Post>) => editPost(post.id, patch)
+  // Scheduling a dated post with no time fills in the channel's usual slot.
+  const setStatus = (status: Post['status']) =>
+    set(status === 'scheduled' && post.post_date && !post.post_time ? { status, post_time: suggestTime(channels, post.platform) } : { status })
+  const scheduled = post.status === 'scheduled'
 
   return (
     <>
@@ -52,11 +57,12 @@ export default function PostPage() {
       <header className="mb-6">
         <div className="mb-2 flex items-center gap-2">
           <ChipSelect label="Platform" variant="outline" value={post.platform} options={PLATFORM_OPTIONS} onChange={(v) => v && set({ platform: v })} />
-          <ChipSelect label="Status" value={post.status} options={POST_STATUS_OPTIONS} onChange={(v) => v && set({ status: v })} />
+          <ChipSelect label="Status" value={post.status} options={POST_STATUS_OPTIONS} onChange={(v) => v && setStatus(v)} />
         </div>
         <TitleField label="Title" value={post.title} onType={(v) => type({ title: v })} />
         {post.post_date && (
           <p className="mt-1 text-[13px] text-muted">
+            {scheduled && 'Scheduled for '}
             {formatShort(post.post_date)}
             {post.post_time && ` at ${post.post_time}`}
           </p>
@@ -69,7 +75,7 @@ export default function PostPage() {
             <SectionLabel>Properties</SectionLabel>
             <div className="divide-y divide-line">
               <PropertyRow label="Status">
-                <ChipSelect label="Status" value={post.status} options={POST_STATUS_OPTIONS} onChange={(v) => v && set({ status: v })} />
+                <ChipSelect label="Status" value={post.status} options={POST_STATUS_OPTIONS} onChange={(v) => v && setStatus(v)} />
               </PropertyRow>
               <PropertyRow label="Platform">
                 <ChipSelect label="Platform" variant="outline" value={post.platform} options={PLATFORM_OPTIONS} onChange={(v) => v && set({ platform: v })} />
@@ -88,6 +94,7 @@ export default function PostPage() {
                   <TimeField label="Post time" value={post.post_time} onChange={(v) => set({ post_time: v })} />
                 </div>
                 <p className="mt-0.5 text-right text-[11px] text-muted/80">{slotHint(channels, post.platform)}</p>
+                {scheduled && <ScheduleNote date={post.post_date} time={post.post_time} out="Posted" />}
               </div>
               <PropertyRow label="Type">
                 <TextSelect label="Type" value={post.kind} options={POST_KINDS.map((k) => ({ value: k, label: POST_KIND_LABELS[k] }))} onChange={(v) => set({ kind: v })} />

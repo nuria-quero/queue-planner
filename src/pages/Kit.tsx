@@ -24,6 +24,7 @@ const LADDER: { tone: Tone; meaning: string }[] = [
   { tone: 'amber', meaning: 'moving' },
   { tone: 'blue', meaning: 'drafted / edited' },
   { tone: 'violet', meaning: 'ready' },
+  { tone: 'teal', meaning: 'scheduled' },
   { tone: 'green', meaning: 'out' },
 ]
 

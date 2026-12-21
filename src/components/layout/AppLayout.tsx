@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import { signOut } from '../../auth/session'
+import { startAutoPublish } from '../../data/schedule'
 import { loadAll, loadState } from '../../data/tables'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
@@ -10,6 +12,8 @@ import Sidebar from './Sidebar'
 
 function Content() {
   const { state, error } = loadState.use()
+  // Once everything is loaded, scheduled items whose time has passed go out on their own.
+  useEffect(() => (state === 'ready' ? startAutoPublish() : undefined), [state])
   if (state === 'ready') return <Outlet />
   if (state === 'error') {
     return (

@@ -26,7 +26,9 @@ export function useVideosForLetter(letterId: string | undefined): Result<Video[]
 }
 
 /** The status after this one, or null once posted. */
+/** The next step for the one-click advance button. Ready goes straight to Posted: scheduling needs a date, set on the video's page. */
 export function nextVideoStatus(status: VideoStatus): VideoStatus | null {
+  if (status === 'ready' || status === 'scheduled') return 'posted'
   return VIDEO_STATUSES[VIDEO_STATUSES.indexOf(status) + 1] ?? null
 }
 
@@ -38,6 +40,8 @@ export async function addVideo(topic: string): Promise<Video> {
     id: crypto.randomUUID(),
     topic: topic.trim(),
     status: 'idea',
+    publish_date: null,
+    publish_time: null,
     letter_id: null,
     youtube_url: null,
     talking_points: null,

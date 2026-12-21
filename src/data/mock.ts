@@ -223,7 +223,7 @@ Worth doing another video essay in January.`,
     created_at: ts,
     updated_at: ts,
   },
-] satisfies Omit<Letter, StrategyFields>[]).map((l) => ({ ...l, ...NO_STRATEGY }))
+] satisfies Omit<Letter, StrategyFields | 'publish_time'>[]).map((l) => ({ ...l, publish_time: null, ...NO_STRATEGY }))
 
 function post(
   p: Omit<Post, 'created_at' | 'updated_at' | 'video_id' | 'letter_id' | 'talk_id' | 'link' | 'draft' | 'post_time' | 'kind' | 'audience' | 'goal' | 'how' | 'asset_link'> & {
@@ -256,8 +256,8 @@ export const MOCK_POSTS: Post[] = [
 ]
 
 // Videos: the timeless bank. Some linked to a letter, most not.
-function video(v: Omit<Video, 'created_at' | 'updated_at' | 'letter_id' | 'youtube_url' | 'talking_points' | 'notes'> & Partial<Video>): Video {
-  return { letter_id: null, youtube_url: null, talking_points: null, notes: null, created_at: ts, updated_at: ts, ...v }
+function video(v: Omit<Video, 'created_at' | 'updated_at' | 'letter_id' | 'youtube_url' | 'talking_points' | 'notes' | 'publish_date' | 'publish_time'> & Partial<Video>): Video {
+  return { letter_id: null, youtube_url: null, talking_points: null, notes: null, publish_date: null, publish_time: null, created_at: ts, updated_at: ts, ...v }
 }
 
 export const MOCK_VIDEOS: Video[] = [

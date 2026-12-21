@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
 import { ChipSelect } from '../components/edit/ChipSelect'
 import { VIDEO_STATUS_OPTIONS } from '../components/edit/chipOptions'
 import { DeleteButton } from '../components/edit/ConfirmDelete'
-import { AutoTextarea, LinkField, TitleField } from '../components/edit/Fields'
+import { AutoTextarea, DateField, LinkField, TimeField, TitleField } from '../components/edit/Fields'
+import { ScheduleNote } from '../components/edit/ScheduleNote'
 import { LetterPicker } from '../components/edit/SourcePickers'
 import { PostRow } from '../components/posts/PostRow'
 import { Button } from '../components/ui/Button'
@@ -14,6 +15,7 @@ import { VIDEO_STATUS_META } from '../components/ui/tones'
 import { PlanShortForm } from '../components/videos/PlanShortForm'
 import { usePostsForVideo } from '../data/posts'
 import { deleteVideo, editVideo, nextVideoStatus, setVideoFields, useVideo } from '../data/videos'
+import { formatShort } from '../lib/dates'
 import { displayTitle } from '../lib/titles'
 import type { Video } from '../types/content'
 
@@ -56,6 +58,13 @@ export default function VideoPage() {
           <ChipSelect label="Status" value={video.status} options={VIDEO_STATUS_OPTIONS} onChange={(v) => v && set({ status: v })} />
         </div>
         <TitleField label="Topic" value={video.topic} onType={(v) => type({ topic: v })} />
+        {video.publish_date && (
+          <p className="mt-1 text-[13px] text-muted">
+            {video.status === 'scheduled' ? 'Scheduled for ' : video.status === 'posted' ? 'Posted ' : 'Going out '}
+            {formatShort(video.publish_date)}
+            {video.publish_time && ` at ${video.publish_time}`}
+          </p>
+        )}
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -66,6 +75,16 @@ export default function VideoPage() {
               <PropertyRow label="Status">
                 <ChipSelect label="Status" value={video.status} options={VIDEO_STATUS_OPTIONS} onChange={(v) => v && set({ status: v })} />
               </PropertyRow>
+              <PropertyRow label="Date">
+                <DateField label="Publish date" value={video.publish_date} onChange={(v) => set({ publish_date: v })} />
+              </PropertyRow>
+              <div className="py-2 text-[13px]">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted">Time</span>
+                  <TimeField label="Publish time" value={video.publish_time} onChange={(v) => set({ publish_time: v })} />
+                </div>
+                {video.status === 'scheduled' && <ScheduleNote date={video.publish_date} time={video.publish_time} out="Posted" />}
+              </div>
               <div className="py-2 text-[13px]">
                 <div className="mb-0.5 text-muted">YouTube</div>
                 <div className="-mx-1.5">

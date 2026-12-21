@@ -168,5 +168,18 @@ Table `talks` (same migration): `title`, `kind` (talk | pitch | workshop | jury)
 - Posts can link to a talk ("About a talk", column `posts.talk_id`). This is separate from "Made from": a post
   can come from a letter and be about a talk. Deleting a talk keeps its posts, unlinked.
 
+## Scheduled (migration `20261222100000_scheduled.sql`)
+A "Scheduled" step (teal) just before the end on posts, letters and videos:
+posts planned → drafted → ready → scheduled → posted; letters … drafted → scheduled → published;
+videos … ready → scheduled → posted.
+- Posts already have a date and time. Letters get `publish_time`; videos get `publish_date` and `publish_time`
+  (all 'HH:MM', local time). Each detail page shows the date and time in Properties.
+- Choosing Scheduled on a dated post with no time fills in the channel's default time; on a letter, the letter
+  slot (08:30). Under the time, a line says when it turns to Posted / Published, or asks for a date.
+- Once the date and time have passed, the app turns it to Posted / Published by itself: on load, every minute
+  while open, and when the tab comes back into view. No time set: at the end of that day. No date: never.
+  It only runs while the app is open somewhere; anything that went out meanwhile turns over the next time it is.
+- The one-click "Move to" on videos skips Scheduled (it needs a date): Ready goes to Posted.
+
 ## Not done yet
-Videos on the week view (they have no date).
+Videos on the week view (they now have a date when scheduled, but aren't shown there yet).

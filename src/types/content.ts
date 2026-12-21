@@ -4,13 +4,13 @@
 export const PILLARS = ['thinking', 'making', 'sharing'] as const
 export type Pillar = (typeof PILLARS)[number]
 
-export const LETTER_STAGES = ['idea', 'next_up', 'drafted', 'published'] as const
+export const LETTER_STAGES = ['idea', 'next_up', 'drafted', 'scheduled', 'published'] as const
 export type LetterStage = (typeof LETTER_STAGES)[number]
 
-export const VIDEO_STATUSES = ['idea', 'shot', 'edited', 'ready', 'posted'] as const
+export const VIDEO_STATUSES = ['idea', 'shot', 'edited', 'ready', 'scheduled', 'posted'] as const
 export type VideoStatus = (typeof VIDEO_STATUSES)[number]
 
-export const POST_STATUSES = ['planned', 'drafted', 'ready', 'posted'] as const
+export const POST_STATUSES = ['planned', 'drafted', 'ready', 'scheduled', 'posted'] as const
 export type PostStatus = (typeof POST_STATUSES)[number]
 
 // substack_letter and youtube removed: letters and videos hold their own date and link.
@@ -93,6 +93,8 @@ export type Letter = {
   main_job: MainJob | null
   first_win: string | null
   publish_date: string | null
+  /** 'HH:MM', local time. Used when the letter is scheduled. */
+  publish_time: string | null
   substack_url: string | null
   talking_points: string | null
   script_notes: string | null
@@ -184,6 +186,9 @@ export type Video = {
   id: string
   topic: string
   status: VideoStatus
+  /** When it goes out (set when scheduled). 'HH:MM', local time. */
+  publish_date: string | null
+  publish_time: string | null
   letter_id: string | null
   youtube_url: string | null
   talking_points: string | null
