@@ -88,3 +88,85 @@ Creator styles, LinkedIn and carousel generators, a monthly "what landed" note, 
 - She can plan shorts and notes from a letter or video and tick them off.
 - Her Notion letters and posts are imported and match.
 - It's live on Netlify behind login, and works on her phone.
+
+
+---
+
+# V2: the plan for every channel (21 Dec 2026)
+
+Queue stops being only a newsletter tracker. It is the one place that says what goes out on every channel:
+what, where, when, how and why. Built for Nuria only. Claude does the planning with her in the "QUE Socials"
+project; Queue holds the plan and shows it. It still never posts and never generates.
+
+## Posts are the core
+New columns on `posts` (migration `20261221100000_posts_plan.sql`, adds only):
+- `post_time` text 'HH:MM': when, next to `post_date`.
+- `kind`: project | talk | teaching | process | studio | news | thought. What a post is about when it doesn't
+  come from a letter or video (work posts for @que.studio, LinkedIn on its own).
+- `audience`: agencies | clients | organisers | consultancy | beginners. Who it's for.
+- `goal` text: why, what the post should do.
+- `how` text: format and steps to make it.
+- `asset_link` text: Figma frame, cover or video file. `link` stays the live post.
+- `draft` is shown as "Copy": the caption or text, ready to paste, with a copy button.
+- One more platform: `ig_post` (single image).
+
+## Channel rules (table `channel_rules`, edited on the Strategy tab)
+Four channels: Substack (notes, plus the letter), TikTok, Instagram (reel, carousel, post), LinkedIn. Which
+platforms belong to which channel stays in code (`src/data/channels.ts`); the rest is one row per channel in
+`channel_rules` (migration `20261221120000_talks_and_channel_rules.sql`, adds only, seeded with the values
+below): `per_week_min` and `per_week_max` (both empty = not decided, never flagged; one set = exactly that
+many), `default_time` 'HH:MM', and `best_days` (1 = Monday … 7 = Sunday).
+Seed: Substack 3–4 a week at 09:00; TikTok 2–3 at 19:00, best Tue, Wed, Sat; Instagram not decided, 18:00,
+best Wed; LinkedIn not decided, 16:00, best Wed, Fri. Slots are starting points from general 2026 studies;
+change them when there are real numbers.
+The "Channels" section on the Strategy tab edits them (autosave). Home's week view and the default time
+filled in when a post gets a date both read from the table. If the migration hasn't run, the app uses the
+built-in values above and says so; if a channel's row is missing, the app adds it.
+
+## Home
+1. Post today: what goes out today in time order, with the why, the asset and a copy-text button. Up to five
+   earlier posts that aren't marked as out.
+2. This week's letter.
+3. The week per channel: one row per channel, Monday to Sunday, counts against each channel's rhythm,
+   free best days hatched. Steps week by week.
+4. On the shelf and Next best move, as before.
+
+## Active, backlog, posted
+Nothing is hidden for good; views start on what's active.
+- Posts: active = has a date, or is drafted or ready. Backlog = planned with no date. Posted = out.
+- Ideas: starts on ideas in play; the strategy's top 10 and what's on hold or cut are one click away.
+- Letters: starts without raw ideas; "With raw ideas" shows everything.
+
+## Planning with Claude (`/plan`)
+- Copy out: "Copy week" (Home and /plan) puts the week as text on the clipboard, to paste into the chat.
+  Besides the letter and posts, it lists TALKS AND PITCHES: talks that are idea, pitched or confirmed, soonest
+  first, each with the date that matters, kind, status, title, event and its 8-character id. A post about a
+  talk shows "about talk: <title>".
+- Paste in: a JSON block from Claude, checked and previewed before anything is saved.
+
+```json
+{ "posts": [ {
+  "title": "Tokyo 2020: boarding passes", "platform": "ig_carousel",
+  "date": "2027-01-12", "time": "18:00", "status": "planned",
+  "type": "project", "audience": "clients", "why": "…", "how": "…",
+  "hook": "…", "angle": "launch", "copy": "…", "asset": "https://…",
+  "letter": "#12", "talk": "a1b2c3d4"
+} ] }
+```
+`title` and `platform` are needed for a new post. An `id` (the 8 characters from "Copy week") updates that
+post instead, with only the fields given. `letter` is an idea number or the letter's exact title. `talk` is
+the talk's 8-character id or its exact title; it links the post to that talk, alongside any letter. A letter or
+talk that isn't found is noted in the preview and left unlinked.
+
+## Talks and pitches (`/talks`)
+Table `talks` (same migration): `title`, `kind` (talk | pitch | workshop | jury), `event`, `status`
+(idea | pitched | confirmed | done | declined), `event_date`, `deadline`, `fee_note`, `link`, `notes`.
+- The Talks tab lists them grouped by status, in that order, with a quick-add (title plus kind). Each row
+  shows the kind, the event, how many posts are about it, the date that matters (the deadline while it's an
+  idea or pitched, the event date after that) and the status, changeable in place.
+- A talk's page edits everything inline with autosave, like a post, and lists the posts about it.
+- Posts can link to a talk ("About a talk", column `posts.talk_id`). This is separate from "Made from": a post
+  can come from a letter and be about a talk. Deleting a talk keeps its posts, unlinked.
+
+## Not done yet
+Videos on the week view (they have no date).

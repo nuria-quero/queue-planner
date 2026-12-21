@@ -63,7 +63,7 @@ export default function Sidebar() {
         </div>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="text-[13px] font-medium">Nuria</div>
-          <div className="text-[11px] text-muted">QUE Newsletter</div>
+          <div className="text-[11px] text-muted">QUE Studio</div>
         </div>
         <button
           type="button"

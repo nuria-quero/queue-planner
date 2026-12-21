@@ -9,10 +9,14 @@ import { displayTitle } from '../lib/titles'
 import { StatCard } from '../components/ui/StatCard'
 import { useLetters } from '../data/letters'
 import { usePosts } from '../data/posts'
+import { useTalks } from '../data/talks'
 import { useVideos } from '../data/videos'
-import { formatLong, todayIso } from '../lib/dates'
-import { nextMoves, nextSevenDays, shelfCounts, thisWeeksLetter } from '../lib/home'
-import { NextSevenDays } from '../components/home/NextSevenDays'
+import { addDays, formatLong, todayIso, weekOf } from '../lib/dates'
+import { nextMoves, postToday, shelfCounts, thisWeeksLetter, weekByChannel } from '../lib/home'
+import { weekAsText } from '../lib/plan'
+import { PostToday } from '../components/home/PostToday'
+import { WeekByChannel } from '../components/home/WeekByChannel'
+import { useChannels } from '../data/channels'
 
 function greeting() {
   const h = new Date().getHours()
@@ -23,6 +27,7 @@ export default function Home() {
   const { data: letters } = useLetters()
   const { data: posts } = usePosts()
   const { data: videos } = useVideos()
+  const { data: talks } = useTalks()
   const today = todayIso()
 
   const letter = useMemo(() => thisWeeksLetter(letters, today), [letters, today])
@@ -35,7 +40,12 @@ export default function Home() {
         : [],
     [posts, letter],
   )
-  const week = useMemo(() => nextSevenDays(letters, posts, today), [letters, posts, today])
+  const due = useMemo(() => postToday(letters, posts, today), [letters, posts, today])
+  // The week on show in "The week per channel": this week, or stepped forward and back.
+  const [weekOffset, setWeekOffset] = useState(0)
+  const weekStart = addDays(weekOf(today).start, weekOffset * 7)
+  const channels = useChannels()
+  const channelRows = useMemo(() => weekByChannel(letters, posts, weekStart, channels), [letters, posts, weekStart, channels])
   const shelf = useMemo(() => shelfCounts(letters, posts, videos, today), [letters, posts, videos, today])
   const moves = useMemo(() => nextMoves(letters, posts, videos, today), [letters, posts, videos, today])
 
@@ -51,12 +61,15 @@ export default function Home() {
     <>
       <header className="mt-6 mb-10 text-center">
         <h1 className="text-4xl font-semibold tracking-tight">{greeting()}, Nuria.</h1>
-        <p className="mt-1 text-4xl font-semibold tracking-tight text-muted/70">What's the letter this week?</p>
+        <p className="mt-1 text-4xl font-semibold tracking-tight text-muted/70">What goes out today?</p>
       </header>
 
-      {/* 1. This week */}
+      {/* 1. Post today */}
+      <PostToday today={due.today} earlier={due.earlier} doneToday={due.doneToday} />
+
+      {/* 2. This week's letter */}
       <section className="mb-10">
-        <SectionLabel>This week</SectionLabel>
+        <SectionLabel>This week's letter</SectionLabel>
         {letter ? (
           <Card className="overflow-hidden">
             {/* Stage picker sits above the link, so changing it doesn't open the letter */}
@@ -103,10 +116,17 @@ export default function Home() {
         )}
       </section>
 
-      {/* 2. Next 7 days */}
-      <NextSevenDays earlier={week.earlier} days={week.days} today={today} />
+      {/* 3. The week per channel */}
+      <WeekByChannel
+        rows={channelRows}
+        start={weekStart}
+        today={today}
+        onShift={(n) => setWeekOffset((o) => o + n)}
+        onThisWeek={() => setWeekOffset(0)}
+        weekText={() => weekAsText(letters, posts, videos, talks, weekStart, today)}
+      />
 
-      {/* 3. On the shelf */}
+      {/* 4. On the shelf */}
       <section className="mb-10">
         <SectionLabel>On the shelf</SectionLabel>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -117,7 +137,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. Next best move */}
+      {/* 5. Next best move */}
       <section>
         <SectionLabel>Next best move</SectionLabel>
         <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">

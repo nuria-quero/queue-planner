@@ -14,7 +14,7 @@ export const CALLS: { title: string; body: string }[] = [
   },
   {
     title: 'Write first, then turn the letter into video.',
-    body: 'Writing is the hard part, so the letter stays the source; give most letters a video version.',
+    body: 'Writing is the hard part, so the letter stays the source; a letter gets a video when it adds something for organisers, schools and clients, posted whenever.',
   },
   {
     title: 'Drop the 15–20 posts rule before promoting.',

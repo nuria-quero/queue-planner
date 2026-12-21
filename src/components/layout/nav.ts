@@ -1,4 +1,4 @@
-import { Clapperboard, Compass, Home, Lightbulb, Mail, Send, type LucideIcon } from 'lucide-react'
+import { Clapperboard, Compass, Home, Lightbulb, Mail, Mic, Send, type LucideIcon } from 'lucide-react'
 
 export type NavItem = { to: string; label: string; icon: LucideIcon }
 
@@ -9,6 +9,7 @@ export const WORK_ITEMS: NavItem[] = [
   { to: '/ideas', label: 'Ideas', icon: Lightbulb },
   { to: '/videos', label: 'Videos', icon: Clapperboard },
   { to: '/posts', label: 'Posts', icon: Send },
+  { to: '/talks', label: 'Talks', icon: Mic },
   { to: '/strategy', label: 'Strategy', icon: Compass },
 ]
 

@@ -1,8 +1,9 @@
-// Read-only reminder of the editorial strategy. Content lives in src/data/strategy.ts.
+// Reminder of the editorial strategy (content in src/data/strategy.ts), plus the editable channel rules.
 import { ArrowUpRight, Circle } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Chip } from '../components/ui/Chip'
+import { ChannelRules } from '../components/strategy/ChannelRules'
 import {
   BEFORE_JANUARY,
   CALLS,
@@ -188,6 +189,11 @@ export default function Strategy() {
           </Card>
         </section>
       </div>
+
+      {/* Channels: the one part of this page you can edit */}
+      <Section label="Channels">
+        <ChannelRules />
+      </Section>
 
       {/* 8. January */}
       <Section label="January">

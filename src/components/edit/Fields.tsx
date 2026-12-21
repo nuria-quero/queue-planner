@@ -132,6 +132,42 @@ export function DateField({ label, value, onChange }: { label: string; value: st
   )
 }
 
+/** The browser's own time picker ('HH:MM'), plus a clear button. Saves on pick. */
+export function TimeField({
+  label,
+  value,
+  onChange,
+  clearable = true,
+}: {
+  label: string
+  value: string | null
+  onChange: (v: string | null) => void
+  /** false where a time is required (a channel's default slot): no clear button. */
+  clearable?: boolean
+}) {
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      <input
+        aria-label={label}
+        type="time"
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value ? e.target.value.slice(0, 5) : null)}
+        className={`${quiet} w-auto cursor-pointer text-right tabular-nums ${value ? '' : 'text-muted/60'}`}
+      />
+      {value && clearable && (
+        <button
+          type="button"
+          aria-label={`Clear ${label}`}
+          onClick={() => onChange(null)}
+          className="grid size-5 place-items-center rounded text-muted hover:bg-canvas hover:text-ink"
+        >
+          <X className="size-3" />
+        </button>
+      )}
+    </span>
+  )
+}
+
 /** Grows with its content. */
 function useAutosize(ref: React.RefObject<HTMLTextAreaElement | null>, value: string) {
   useLayoutEffect(() => {

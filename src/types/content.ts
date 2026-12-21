@@ -14,7 +14,7 @@ export const POST_STATUSES = ['planned', 'drafted', 'ready', 'posted'] as const
 export type PostStatus = (typeof POST_STATUSES)[number]
 
 // substack_letter and youtube removed: letters and videos hold their own date and link.
-export const PLATFORMS = ['note', 'linkedin', 'tiktok', 'ig_reel', 'ig_carousel'] as const
+export const PLATFORMS = ['note', 'linkedin', 'tiktok', 'ig_reel', 'ig_carousel', 'ig_post'] as const
 export type Platform = (typeof PLATFORMS)[number]
 
 export const FORMATS = ['video_essay', 'essay', 'guide', 'making_post'] as const
@@ -25,6 +25,39 @@ export type MainJob = (typeof MAIN_JOBS)[number]
 
 export const ANGLES = ['launch', 'callback', 'test', 'reply'] as const
 export type Angle = (typeof ANGLES)[number]
+
+// What a post is about when it doesn't come from a letter or video (work posts, LinkedIn on its own).
+export const POST_KINDS = ['project', 'talk', 'teaching', 'process', 'studio', 'news', 'thought'] as const
+export type PostKind = (typeof POST_KINDS)[number]
+
+export const POST_KIND_LABELS: Record<PostKind, string> = {
+  project: 'Project',
+  talk: 'Talk or jury',
+  teaching: 'Teaching',
+  process: 'Process',
+  studio: 'Studio core',
+  news: 'News',
+  thought: 'Random thought',
+}
+
+// Who a post is for (the five audiences in the socials brief).
+export const AUDIENCES = ['agencies', 'clients', 'organisers', 'consultancy', 'beginners'] as const
+export type Audience = (typeof AUDIENCES)[number]
+
+export const AUDIENCE_LABELS: Record<Audience, string> = {
+  agencies: 'Agencies and studios',
+  clients: 'Direct clients',
+  organisers: 'Organisers and schools',
+  consultancy: 'Consultancy buyers',
+  beginners: 'Early designers',
+}
+
+// Talks and pitches: talks, pitches, workshops and juries, from first idea to done.
+export const TALK_KINDS = ['talk', 'pitch', 'workshop', 'jury'] as const
+export type TalkKind = (typeof TALK_KINDS)[number]
+
+export const TALK_STATUSES = ['idea', 'pitched', 'confirmed', 'done', 'declined'] as const
+export type TalkStatus = (typeof TALK_STATUSES)[number]
 
 export const FORMAT_LABELS: Record<Format, string> = {
   video_essay: 'Video essay',
@@ -89,12 +122,60 @@ export type Post = {
   platform: Platform
   status: PostStatus
   post_date: string | null
+  /** 'HH:MM', local time. */
+  post_time: string | null
+  kind: PostKind | null
+  audience: Audience | null
+  /** Why: what the post should do. */
+  goal: string | null
+  /** How: format and steps to make it. */
+  how: string | null
+  /** Figma frame, cover or video file. `link` is the live post. */
+  asset_link: string | null
   hook: string | null
   angle: Angle | null
   link: string | null
   draft: string | null
   letter_id: string | null
   video_id: string | null
+  /** The talk this post is about, if any. Independent of letter_id / video_id. */
+  talk_id: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type Talk = {
+  id: string
+  title: string
+  kind: TalkKind
+  /** Where: the conference, school or organiser. */
+  event: string | null
+  status: TalkStatus
+  event_date: string | null
+  /** When the pitch or application is due. */
+  deadline: string | null
+  fee_note: string | null
+  link: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+}
+
+// The four channels. Which platforms belong to each is fixed in src/data/channels.ts;
+// the rules (rhythm, time, best days) live in the channel_rules table and are edited on the Strategy tab.
+export const CHANNEL_IDS = ['substack', 'tiktok', 'instagram', 'linkedin'] as const
+export type ChannelId = (typeof CHANNEL_IDS)[number]
+
+export type ChannelRule = {
+  id: string
+  channel: ChannelId
+  /** Posts a week, not counting the letter. Both null = not decided. */
+  per_week_min: number | null
+  per_week_max: number | null
+  /** 'HH:MM', local time. */
+  default_time: string
+  /** 1 = Monday … 7 = Sunday. */
+  best_days: number[]
   created_at: string
   updated_at: string
 }

@@ -2,8 +2,10 @@
 // so a renamed letter shows its new name here at once.
 import { ChevronDown } from 'lucide-react'
 import { useLetters } from '../../data/letters'
+import { useTalks } from '../../data/talks'
 import { useVideos } from '../../data/videos'
 import { displayTitle } from '../../lib/titles'
+import { TALK_KIND_META } from '../ui/tones'
 
 const selectCls =
   'w-full cursor-pointer appearance-none truncate rounded-md bg-transparent py-1 pr-6 pl-1.5 text-[13px] ring-1 ring-transparent transition hover:ring-line focus:bg-white focus:ring-ink/20 focus:outline-none'
@@ -75,6 +77,29 @@ export function SourcePicker({
             </option>
           ))}
         </optgroup>
+      </select>
+      <ChevronDown className="pointer-events-none absolute top-1/2 right-1 size-3 -translate-y-1/2 opacity-50" />
+    </span>
+  )
+}
+
+/** The talk a post is about (or none). Soonest first, done and declined ones last. */
+export function TalkPicker({ value, onChange }: { value: string | null; onChange: (id: string | null) => void }) {
+  const { data: talks } = useTalks()
+  const closed = (s: string) => s === 'done' || s === 'declined'
+  const sorted = [...talks].sort(
+    (a, b) => Number(closed(a.status)) - Number(closed(b.status)) || (a.event_date ?? a.deadline ?? '9999').localeCompare(b.event_date ?? b.deadline ?? '9999'),
+  )
+  return (
+    <span className="relative block">
+      <select aria-label="Talk" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} className={`${selectCls} ${value ? '' : 'text-muted/60'}`}>
+        <option value="">Not linked</option>
+        {sorted.map((t) => (
+          <option key={t.id} value={t.id}>
+            {TALK_KIND_META[t.kind].label}: {displayTitle(t.title)}
+            {t.event ? ` (${t.event})` : ''}
+          </option>
+        ))}
       </select>
       <ChevronDown className="pointer-events-none absolute top-1/2 right-1 size-3 -translate-y-1/2 opacity-50" />
     </span>

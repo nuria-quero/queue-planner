@@ -5,11 +5,13 @@ type Props<T extends string> = {
   options: readonly Option<T>[]
   value: T | 'all'
   onChange: (value: T | 'all') => void
+  /** What the first pill is called (default "All"). */
+  allLabel?: string
 }
 
 /** Otto-style filter row: "All" plus one rounded pill per option, black when active. */
-export function FilterPills<T extends string>({ label, options, value, onChange }: Props<T>) {
-  const all: Option<T | 'all'>[] = [{ value: 'all', label: 'All' }, ...options]
+export function FilterPills<T extends string>({ label, options, value, onChange, allLabel = 'All' }: Props<T>) {
+  const all: Option<T | 'all'>[] = [{ value: 'all', label: allLabel }, ...options]
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1.5">
       <span className="mr-1 w-16 text-[11px] text-muted">{label}</span>

@@ -25,16 +25,29 @@ function newPost(fields: Pick<Post, 'title' | 'platform'> & Partial<Post>): Post
     id: crypto.randomUUID(),
     status: 'planned',
     post_date: null,
+    post_time: null,
+    kind: null,
+    audience: null,
+    goal: null,
+    how: null,
+    asset_link: null,
     hook: null,
     angle: null,
     link: null,
     draft: null,
     letter_id: null,
     video_id: null,
+    talk_id: null,
     created_at: now,
     updated_at: now,
     ...fields,
   }
+}
+
+/** A row as the database takes it: everything but the timestamps it sets itself. */
+function toRow(post: Post) {
+  const { created_at: _c, updated_at: _u, ...row } = post
+  return row
 }
 
 function insert(post: Post) {
@@ -44,6 +57,22 @@ function insert(post: Post) {
     () => supabase.from('posts').insert({ id, title, platform, status, hook, letter_id, video_id }),
     'the new post',
   )
+}
+
+// ---- active / backlog / posted ------------------------------------------------
+
+/**
+ * Where a post sits. Nothing is ever hidden for good; views just start on what's active.
+ * - posted: out.
+ * - active: has a date, or is already drafted or ready.
+ * - backlog: planned with no date yet (most of what came in from Notion and the strategy).
+ */
+export type PostBucket = 'active' | 'backlog' | 'posted'
+export const POST_BUCKETS = ['active', 'backlog', 'posted'] as const
+
+export function postBucket(p: Post): PostBucket {
+  if (p.status === 'posted') return 'posted'
+  return p.post_date || p.status !== 'planned' ? 'active' : 'backlog'
 }
 
 // ---- reads ------------------------------------------------------------------
@@ -97,6 +126,32 @@ export async function planShort(videoId: string, platform: ShortPlatform, hook: 
   const post = newPost({ title: text, hook: text, platform, video_id: videoId })
   await insert(post)
   return post
+}
+
+/** A plan pasted in from Claude: new posts go in together, changed ones are updated. All or nothing. */
+export async function importPlan(
+  created: (Pick<Post, 'title' | 'platform'> & Partial<Post>)[],
+  updated: { id: string; patch: PostEditable }[],
+): Promise<boolean> {
+  const fresh = created.map((c) => newPost(c))
+  return mutate(
+    () => {
+      const patches = new Map(updated.map((u) => [u.id, u.patch]))
+      postsTable.set([...postsTable.get().map((p) => (patches.has(p.id) ? { ...p, ...patches.get(p.id) } : p)), ...fresh])
+    },
+    async () => {
+      if (fresh.length) {
+        const { error } = await supabase.from('posts').insert(fresh.map(toRow))
+        if (error) return { error }
+      }
+      for (const u of updated) {
+        const { error } = await supabase.from('posts').update(u.patch).eq('id', u.id)
+        if (error) return { error }
+      }
+      return { error: null }
+    },
+    'the plan',
+  )
 }
 
 export type PostEditable = Partial<Omit<Post, 'id' | 'created_at' | 'updated_at'>>

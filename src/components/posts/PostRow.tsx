@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Clapperboard, Mail } from 'lucide-react'
-import type { Post } from '../../types/content'
+import { POST_KIND_LABELS, type Post } from '../../types/content'
 import { formatShort } from '../../lib/dates'
 import { PlatformChip } from '../ui/Chip'
 import { PostStatusSelect } from '../edit/StatusSelects'
@@ -42,13 +42,14 @@ export function PostRow({ post, linked, isNew = false, showDate = true }: Props)
               <span className="truncate">{linked.label}</span>
             </Link>
           ) : (
-            <span className="text-muted/60">Not linked</span>
+            <span className="text-muted/60">{post.kind ? POST_KIND_LABELS[post.kind] : 'Not linked'}</span>
           )}
         </div>
       )}
       {showDate && (
-        <span className="shrink-0 text-[12px] text-muted sm:w-20 sm:text-right">
+        <span className="shrink-0 text-[12px] whitespace-nowrap text-muted sm:w-36 sm:text-right">
           {post.post_date ? formatShort(post.post_date) : 'No date'}
+          {post.post_date && post.post_time && <span className="tabular-nums"> · {post.post_time}</span>}
         </span>
       )}
       <PostStatusSelect id={post.id} value={post.status} />

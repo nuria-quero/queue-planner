@@ -1,6 +1,7 @@
 // Home's rules, as plain functions over rows. No React, no data source:
 // the same code runs on mock data now and on Supabase rows after step 8.
 import type { Letter, Post, Video } from '../types/content'
+import { channelOf, type Channel } from '../data/channels'
 import { addDays, weekOf } from './dates'
 import { displayTitle } from './titles'
 
@@ -109,4 +110,52 @@ export function nextSevenDays(letters: Letter[], posts: Post[], today: string): 
     days.at(-1)!.items.push(i)
   }
   return { earlier, days }
+}
+
+// ---- Post today -----------------------------------------------------------------
+
+const byTime = (a: Post, b: Post) => (a.post_time ?? '99').localeCompare(b.post_time ?? '99')
+
+/**
+ * What goes out today, in time order: letters publishing today and posts dated today that aren't out yet.
+ * `earlier`: anything dated before today that still isn't marked as out.
+ */
+export function postToday(letters: Letter[], posts: Post[], today: string): { today: DayItem[]; earlier: DayItem[]; doneToday: number } {
+  const dueLetters = letters.filter((l) => l.publish_date === today && l.stage !== 'published').map((letter) => ({ kind: 'letter' as const, letter }))
+  const duePosts = posts.filter((p) => p.post_date === today && p.status !== 'posted').sort(byTime).map((post) => ({ kind: 'post' as const, post }))
+  const earlier: DayItem[] = [
+    ...letters.filter((l) => l.publish_date && l.publish_date < today && l.stage !== 'published').map((letter) => ({ kind: 'letter' as const, letter })),
+    ...posts.filter((p) => p.post_date && p.post_date < today && p.status !== 'posted').map((post) => ({ kind: 'post' as const, post })),
+  ].sort(byDateLetterFirst)
+  const doneToday = posts.filter((p) => p.post_date === today && p.status === 'posted').length
+  return { today: [...dueLetters, ...duePosts], earlier, doneToday }
+}
+
+// ---- The week per channel -------------------------------------------------------
+
+export type ChannelWeek = {
+  channel: Channel
+  /** Seven days, Monday first. */
+  days: DayItem[][]
+  /** Posts in the week (the letter isn't counted against the rhythm). */
+  count: number
+}
+
+/**
+ * One row per channel, seven day cells each. The letter sits in the Substack row on its publish date.
+ * `channels` carries the rules (rhythm, best days) from the channel_rules table: see useChannels().
+ */
+export function weekByChannel(letters: Letter[], posts: Post[], start: string, channels: readonly Channel[]): ChannelWeek[] {
+  const dates = Array.from({ length: 7 }, (_, i) => addDays(start, i))
+  return channels.map((channel) => {
+    const mine = posts.filter((p) => p.post_date && channelOf(channels, p.platform).id === channel.id)
+    const days = dates.map((date) => {
+      const items: DayItem[] = mine.filter((p) => p.post_date === date).sort(byTime).map((post) => ({ kind: 'post' as const, post }))
+      if (channel.id === 'substack')
+        items.unshift(...letters.filter((l) => l.publish_date === date).map((letter) => ({ kind: 'letter' as const, letter })))
+      return items
+    })
+    const count = days.flat().filter((i) => i.kind === 'post').length
+    return { channel, days, count }
+  })
 }

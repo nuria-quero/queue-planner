@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader'
 import { IdeaCard } from '../components/ideas/IdeaCard'
 import { QuickAdd } from '../components/QuickAdd'
 import { EmptyState, SectionLabel } from '../components/ui/Card'
+import { FilterPills } from '../components/ui/FilterPills'
 import { addIdea, setLetterStage, useLetters } from '../data/letters'
 import type { Letter } from '../types/content'
 
@@ -24,8 +25,17 @@ export default function Ideas() {
     if (focusKey) inputRef.current?.focus()
   }, [focusKey])
 
+  // Starts on the ideas still in play. The strategy's top 10 and what's on hold or cut are one click away.
+  const [show, setShow] = useState<'top' | 'parked' | 'all'>('all')
   const nextUp = useMemo(() => letters.filter((l) => l.stage === 'next_up').sort(byDateThenNo), [letters])
-  const ideas = useMemo(() => letters.filter((l) => l.stage === 'idea').sort(byNewest), [letters])
+  const allIdeas = useMemo(() => letters.filter((l) => l.stage === 'idea'), [letters])
+  const parkedCount = allIdeas.filter((l) => l.strategy_status).length
+  const ideas = useMemo(() => {
+    if (show === 'top')
+      return allIdeas.filter((l) => l.strategy_rank !== null && !l.strategy_status).sort((a, b) => (a.strategy_rank ?? 0) - (b.strategy_rank ?? 0))
+    if (show === 'parked') return allIdeas.filter((l) => l.strategy_status).sort(byNewest)
+    return allIdeas.filter((l) => !l.strategy_status).sort(byNewest)
+  }, [allIdeas, show])
 
   async function handleAdd(title: string) {
     const created = await addIdea(title)
@@ -55,6 +65,18 @@ export default function Ideas() {
 
       <section>
         <SectionLabel count={ideas.length}>Ideas</SectionLabel>
+        <div className="mb-3">
+          <FilterPills
+            label="Show"
+            allLabel="In play"
+            value={show}
+            onChange={setShow}
+            options={[
+              { value: 'top', label: 'Top 10' },
+              { value: 'parked', label: `On hold or cut ${parkedCount}` },
+            ]}
+          />
+        </div>
         {ideas.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {ideas.map((l) => (
@@ -67,7 +89,7 @@ export default function Ideas() {
             ))}
           </div>
         ) : (
-          <EmptyState>No raw ideas. Type one above.</EmptyState>
+          <EmptyState>{show === 'all' ? 'No raw ideas. Type one above.' : 'Nothing here.'}</EmptyState>
         )}
       </section>
     </>

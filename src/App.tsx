@@ -8,7 +8,10 @@ import Videos from './pages/Videos'
 import VideoPage from './pages/VideoPage'
 import Posts from './pages/Posts'
 import PostPage from './pages/PostPage'
+import Plan from './pages/Plan'
 import Strategy from './pages/Strategy'
+import Talks from './pages/Talks'
+import TalkPage from './pages/TalkPage'
 import Kit from './pages/Kit'
 import Login from './auth/Login'
 import SetupNeeded from './auth/SetupNeeded'
@@ -33,6 +36,9 @@ export default function App() {
         <Route path="videos/:id" element={<VideoPage />} />
         <Route path="posts" element={<Posts />} />
         <Route path="posts/:id" element={<PostPage />} />
+        <Route path="plan" element={<Plan />} />
+        <Route path="talks" element={<Talks />} />
+        <Route path="talks/:id" element={<TalkPage />} />
         <Route path="strategy" element={<Strategy />} />
         <Route path="kit" element={<Kit />} />
         <Route path="*" element={<Navigate to="/" replace />} />

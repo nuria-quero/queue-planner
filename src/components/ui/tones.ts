@@ -1,4 +1,4 @@
-import type { LetterStage, Pillar, Platform, PostStatus, VideoStatus } from '../../types/content'
+import type { LetterStage, Pillar, Platform, PostStatus, TalkKind, TalkStatus, VideoStatus } from '../../types/content'
 
 /**
  * One colour system for every chip in the app.
@@ -60,4 +60,22 @@ export const PLATFORM_META: Record<Platform, Meta> = {
   tiktok: { label: 'TikTok', tone: 'grey' },
   ig_reel: { label: 'IG reel', tone: 'rose' },
   ig_carousel: { label: 'IG carousel', tone: 'violet' },
+  ig_post: { label: 'IG post', tone: 'teal' },
+}
+
+// Talks: status on the same progress ladder; declined is a soft rose, set apart from "not started".
+export const TALK_STATUS_META: Record<TalkStatus, Meta> = {
+  idea: { label: 'Idea', tone: 'grey' },
+  pitched: { label: 'Pitched', tone: 'amber' },
+  confirmed: { label: 'Confirmed', tone: 'violet' },
+  done: { label: 'Done', tone: 'green' },
+  declined: { label: 'Declined', tone: 'rose' },
+}
+
+// Talk kind is a category: outlined, like platforms.
+export const TALK_KIND_META: Record<TalkKind, Meta> = {
+  talk: { label: 'Talk', tone: 'blue' },
+  pitch: { label: 'Pitch', tone: 'amber' },
+  workshop: { label: 'Workshop', tone: 'teal' },
+  jury: { label: 'Jury', tone: 'violet' },
 }

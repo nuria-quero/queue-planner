@@ -226,14 +226,14 @@ Worth doing another video essay in January.`,
 ] satisfies Omit<Letter, StrategyFields>[]).map((l) => ({ ...l, ...NO_STRATEGY }))
 
 function post(
-  p: Omit<Post, 'created_at' | 'updated_at' | 'video_id' | 'letter_id' | 'link' | 'draft'> & {
+  p: Omit<Post, 'created_at' | 'updated_at' | 'video_id' | 'letter_id' | 'talk_id' | 'link' | 'draft' | 'post_time' | 'kind' | 'audience' | 'goal' | 'how' | 'asset_link'> & {
     link?: string
     draft?: string
     letter_id?: string
     video_id?: string
   },
 ): Post {
-  return { link: null, draft: null, letter_id: null, video_id: null, created_at: ts, updated_at: ts, ...p }
+  return { post_time: null, kind: null, audience: null, goal: null, how: null, asset_link: null, link: null, draft: null, letter_id: null, video_id: null, talk_id: null, created_at: ts, updated_at: ts, ...p }
 }
 
 export const MOCK_POSTS: Post[] = [
